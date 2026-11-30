@@ -27,11 +27,11 @@ are not secrets.
 
 ## Inputs
 <!--inputs-->
-| Name        | Description                                                                                                                                       | Required | Default |
-|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|----------|---------|
-| `client-id` | Client ID of the Buildkite workload identity. Not a secret.                                                                                       | `true`   | ` `     |
-| `audience`  | OIDC audience configured on the Buildkite workload identity. Not a secret. Copy it from the workload identity's page in Buildkite.<br>            | `true`   | ` `     |
-| `scope`     | Space-separated Buildkite API scopes to request, for example `read_organizations`. Required when the workload identity has no default scopes.<br> | `false`  | ` `     |
+| Name        | Description                                                                                                                                       | Required | Default                               |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|----------|---------------------------------------|
+| `client-id` | Client ID of the Buildkite workload identity. Not a secret.                                                                                       | `false`  | `${{ vars.BUILDKITE_WIF_CLIENT_ID }}` |
+| `audience`  | OIDC audience configured on the Buildkite workload identity. Not a secret. Copy it from the workload identity's page in Buildkite.<br>            | `false`  | `${{ vars.BUILDKITE_WIF_AUDIENCE }}`  |
+| `scope`     | Space-separated Buildkite API scopes to request, for example `read_organizations`. Required when the workload identity has no default scopes.<br> | `false`  | ` `                                   |
 <!--/inputs-->
 ## Outputs
 <!--outputs-->
@@ -39,7 +39,33 @@ are not secrets.
 |---------|--------------------------------------------------|
 | `token` | Short-lived Buildkite API token. Masked in logs. |
 <!--/outputs-->
+
 ## Usage
+
+<!--usage action="elastic/ci-gh-actions**" version="env:VERSION"-->
+```yaml
+permissions:
+  id-token: write
+steps:
+
+  # if vars.BUILDKITE_WIF_CLIENT_ID and vars.BUILDKITE_WIF_AUDIENCE are defined
+  # then there is no need to set the client-id and audience inputs.
+  - uses: elastic/ci-gh-actions/buildkite-oidc-auth@v1
+    id: buildkite
+    with:
+      # scope: read_organizations # only needed if the identity has no default scopes
+
+  - env:
+      BUILDKITE_API_TOKEN: ${{ steps.buildkite.outputs.token }}
+    run: |
+      # The header goes through stdin so the token stays out of the process list.
+      printf 'header = "Authorization: Bearer %s"\n' "$BUILDKITE_API_TOKEN" |
+        curl -q -sSf --config - https://api.buildkite.com/v2/organizations | jq -er '.[].name'
+```
+<!--/usage-->
+
+### Customised example
+
 <!--usage action="elastic/ci-gh-actions**" version="env:VERSION"-->
 ```yaml
 permissions:
