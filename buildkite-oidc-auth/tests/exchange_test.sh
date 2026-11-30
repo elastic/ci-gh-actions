@@ -89,6 +89,25 @@ check "OIDC retry: transient backoff" grep -qx '1' "$tmp/sleeps"
 check "OIDC retry: final token output" grep -qx 'token=bktx_secret' "$tmp/out"
 check "OIDC retry: final assertion masked" grep -qx '::add-mask::gh-jwt' "$tmp/stdout"
 
+run github-http-retry-then-success 0 \
+  STUB_GITHUB_STATUS_1=503 STUB_GITHUB_STATUS_2=200
+check "OIDC HTTP retry: two requests" test "$(calls gh_count)" -eq 2
+check "OIDC HTTP retry: one-second backoff" grep -qx '1' "$tmp/sleeps"
+check "OIDC HTTP retry: output" grep -qx 'token=bktx_secret' "$tmp/out"
+
+run github-http-non-retryable 1 STUB_GITHUB_STATUS_1=400
+check "OIDC HTTP 400: one request" test "$(calls gh_count)" -eq 1
+check "OIDC HTTP 400: status reported" grep -q 'HTTP 400' "$tmp/stderr"
+check "OIDC HTTP 400: no sleep" test ! -e "$tmp/sleeps"
+
+run github-http-retries-exhausted 1 \
+  STUB_GITHUB_STATUS_1=503 STUB_GITHUB_STATUS_2=503 \
+  STUB_GITHUB_STATUS_3=503 STUB_GITHUB_STATUS_4=503
+check "OIDC HTTP exhausted: four requests" test "$(calls gh_count)" -eq 4
+check "OIDC HTTP exhausted: 1-2-4s backoff" bash -c \
+  "s=(\$(cat '$tmp/sleeps')); ((\${#s[@]} == 3 && s[0] == 1 && s[1] == 2 && s[2] == 4))"
+check "OIDC HTTP exhausted: message" grep -q 'HTTP 503 after 3 retries' "$tmp/stderr"
+
 run rate-limited-then-success 0 STUB_GITHUB='{"value":"gh-jwt@N@"}' \
   STUB_BK_STATUS_1=429 'STUB_BK_HEADERS_1=ratelimit-workloadidentitytokenexchange-reset: 5' \
   STUB_BK_STATUS_2=429 'STUB_BK_HEADERS_2=RateLimit-WorkloadIdentityTokenExchange-Reset:0'
