@@ -31,8 +31,6 @@ jobs:
       - uses: ./buildkite-oidc-auth
         id: buildkite
         with:
-          client-id: ${{ vars.BUILDKITE_WIF_CLIENT_ID }}
-          audience: ${{ vars.BUILDKITE_WIF_AUDIENCE }}
           scope: read_organizations
       - name: Call the Buildkite REST API
         env:

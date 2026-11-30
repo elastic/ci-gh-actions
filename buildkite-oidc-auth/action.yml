@@ -6,12 +6,12 @@ description: >
 inputs:
   client-id:
     description: Client ID of the Buildkite workload identity. Not a secret.
-    required: true
+    default: ${{ vars.BUILDKITE_WIF_CLIENT_ID }}
   audience:
     description: >
       OIDC audience configured on the Buildkite workload identity. Not a secret.
       Copy it from the workload identity's page in Buildkite.
-    required: true
+    default: ${{ vars.BUILDKITE_WIF_AUDIENCE }}
   scope:
     description: >
       Space-separated Buildkite API scopes to request, for example `read_organizations`.
