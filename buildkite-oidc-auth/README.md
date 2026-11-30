@@ -39,7 +39,10 @@ are not secrets.
 |---------|--------------------------------------------------|
 | `token` | Short-lived Buildkite API token. Masked in logs. |
 <!--/outputs-->
+
+
 ## Usage
+
 <!--usage action="elastic/ci-gh-actions**" version="env:VERSION"-->
 ```yaml
 permissions:
@@ -50,6 +53,33 @@ steps:
     with:
       client-id: "<client ID from the workload identity page>"
       audience: "<OIDC audience from the workload identity page>"
+      scope: read_organizations
+
+  - env:
+      BUILDKITE_API_TOKEN: ${{ steps.buildkite.outputs.token }}
+    run: |
+      # The header goes through stdin so the token stays out of the process list.
+      printf 'header = "Authorization: Bearer %s"\n' "$BUILDKITE_API_TOKEN" |
+        curl -q -sSf --config - https://api.buildkite.com/v2/organizations | jq -er '.[].name'
+```
+<!--/usage-->
+
+### With GitHub variables
+
+Create the GitHub variables:
+  * BUILDKITE_WIF_CLIENT_ID
+  * BUILDKITE_WIF_AUDIENCE
+
+<!--usage action="elastic/ci-gh-actions**" version="env:VERSION"-->
+```yaml
+permissions:
+  id-token: write
+steps:
+  - uses: elastic/ci-gh-actions/buildkite-oidc-auth@v1
+    id: buildkite
+    with:
+      client-id: ${{ vars.BUILDKITE_WIF_CLIENT_ID }}
+      audience: ${{ vars.BUILDKITE_WIF_AUDIENCE }}
       # scope: read_organizations # only needed if the identity has no default scopes
 
   - env:
