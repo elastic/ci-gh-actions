@@ -14,10 +14,17 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout Bats
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: bats-core/bats-core
+          ref: 713504bc0224a19b3d7c7958c18dc07f64f54b44 # v1.12.0
+          path: .bats-core
+          persist-credentials: false
       - name: Shellcheck
-        run: shellcheck buildkite-oidc-auth/*.sh buildkite-oidc-auth/tests/*.sh
+        run: shellcheck buildkite-oidc-auth/*.sh buildkite-oidc-auth/tests/*.bats
       - name: Test
-        run: bash buildkite-oidc-auth/tests/exchange_test.sh
+        run: .bats-core/bin/bats buildkite-oidc-auth/tests/exchange.bats
 
   integration:
     # Fork PRs get neither id-token nor repository variables.
