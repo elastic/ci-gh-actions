@@ -56,3 +56,37 @@ A pre-commit hook automatically rebuilds the action. Set up with:
 ```bash
 npm install
 ```
+
+### Updating the Vault version
+
+The "Install Vault CLI" step of [`action.yml`](action.yml) installs the Vault CLI
+pinned by version (`VAULT_VERSION`) and by the SHA-256 of each zip (`VAULT_SHA256`,
+one per OS and architecture). The step fails if the download doesn't match, so the
+version and the four hashes have to change together. Nothing bumps them
+automatically: Renovate doesn't manage this version.
+
+1. Download `vault_<version>_SHA256SUMS` and `vault_<version>_SHA256SUMS.sig` from
+   `https://releases.hashicorp.com/vault/<version>/`.
+2. Import the HashiCorp Security key and check that the fingerprint is
+   `C874 011F 0AB4 0511 0D02 1055 3436 5D94 72D7 468F`:
+
+   ```bash
+   gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 34365D9472D7468F
+   gpg --fingerprint 34365D9472D7468F
+   ```
+
+3. Verify the signature, and stop if it isn't a good one:
+
+   ```bash
+   gpg --verify vault_<version>_SHA256SUMS.sig vault_<version>_SHA256SUMS
+   ```
+
+4. Copy the hashes of `vault_<version>_linux_amd64.zip`, `vault_<version>_linux_arm64.zip`,
+   `vault_<version>_darwin_amd64.zip` and `vault_<version>_darwin_arm64.zip` into the
+   `case "${VAULT_OS}_${VAULT_ARCH}"` of the same step in `action.yml`.
+5. Run `npm test`. The test of the step swaps the pinned hashes for the digest of a
+   fake archive, so it doesn't check your hashes: it checks that a wrong hash still
+   fails the step.
+6. Run the `test-fetch_token` workflow on your branch (`workflow_dispatch`): it runs
+   the action end to end on Linux and macOS, with the real download. It doesn't run
+   on pull requests.

@@ -83,7 +83,7 @@ runs:
     - name: Install Vault CLI
       shell: bash
       # This matches the current CI Vault version
-      # When changing it, also update the VAULT_SHA256 values in the run script below
+      # When changing it, also update the VAULT_SHA256 values in the run script below: https://github.com/elastic/ci-gh-actions/blob/main/fetch-github-token/README.md#updating-the-vault-version
       env:
         VAULT_VERSION: "1.20.4"
       run: |
