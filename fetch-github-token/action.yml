@@ -112,6 +112,12 @@ runs:
             exit 1
             ;;
         esac
+        case "${VAULT_OS}_${VAULT_ARCH}" in
+          linux_amd64) VAULT_SHA256="fc5fb5d01d192f1216b139fb5c6af17e3af742aaeffc289fd861920ec55f2c9c" ;;
+          linux_arm64) VAULT_SHA256="d1e9548efd89e772b6be9dc37914579cabd86362779b7239d2d769cfb601d835" ;;
+          darwin_amd64) VAULT_SHA256="0abe8673c442710795b0182c382dd5347b961d2c0d548742813b3ecbe15bf7cc" ;;
+          darwin_arm64) VAULT_SHA256="cca50f328a44e025205047d480bead1460012ecd82fa78387c7b5af0bae59d02" ;;
+        esac
         echo "Detected OS: $OS, Architecture: $ARCH, using Vault binary for: ${VAULT_OS}_${VAULT_ARCH}"
         VAULT_PATH=$RUNNER_TEMP/vault
         mkdir -p "$VAULT_PATH"
@@ -123,6 +129,11 @@ runs:
           CURL_RETRY_ARGS+=(--retry-all-errors)
         fi
         curl -fsSL "${CURL_RETRY_ARGS[@]}" "https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_${VAULT_OS}_${VAULT_ARCH}.zip" -o "$VAULT_PATH/vault.zip"
+        if command -v sha256sum >/dev/null 2>&1; then
+          echo "${VAULT_SHA256}  $VAULT_PATH/vault.zip" | sha256sum -c -
+        else
+          echo "${VAULT_SHA256}  $VAULT_PATH/vault.zip" | shasum -a 256 -c -
+        fi
         cd "$VAULT_PATH"
         unzip vault.zip && rm vault.zip
         chmod +x vault
