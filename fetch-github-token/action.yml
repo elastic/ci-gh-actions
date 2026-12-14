@@ -130,12 +130,12 @@ runs:
           CURL_RETRY_ARGS+=(--retry-all-errors)
         fi
         curl -fsSL "${CURL_RETRY_ARGS[@]}" "https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_${VAULT_OS}_${VAULT_ARCH}.zip" -o "$VAULT_PATH/vault.zip"
-        if command -v sha256sum >/dev/null 2>&1; then
-          echo "${VAULT_SHA256}  $VAULT_PATH/vault.zip" | sha256sum -c -
-        else
-          echo "${VAULT_SHA256}  $VAULT_PATH/vault.zip" | shasum -a 256 -c -
-        fi
         cd "$VAULT_PATH"
+        if command -v sha256sum >/dev/null 2>&1; then
+          echo "${VAULT_SHA256}  vault.zip" | sha256sum -c -
+        else
+          echo "${VAULT_SHA256}  vault.zip" | shasum -a 256 -c -
+        fi
         unzip vault.zip && rm vault.zip
         chmod +x vault
         ./vault --version
