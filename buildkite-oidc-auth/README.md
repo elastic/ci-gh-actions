@@ -97,9 +97,9 @@ The runner needs `curl` and `jq`. GitHub-hosted Ubuntu runners include both.
 
 ## Development
 
-Tests stub `curl` and `sleep` and cover success, masking, missing permissions, rate-limit retries and
-failure modes:
+Tests require [Bats](https://bats-core.readthedocs.io/) and stub `curl` and `sleep` to cover
+success, masking, missing permissions, HTTP and rate-limit retries, and failure modes:
 
 ```bash
-bash buildkite-oidc-auth/tests/exchange_test.sh
+bats buildkite-oidc-auth/tests/exchange.bats
 ```
