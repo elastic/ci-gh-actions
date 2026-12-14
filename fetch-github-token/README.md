@@ -67,12 +67,13 @@ automatically: Renovate doesn't manage this version.
 
 1. Download `vault_<version>_SHA256SUMS` and `vault_<version>_SHA256SUMS.sig` from
    `https://releases.hashicorp.com/vault/<version>/`.
-2. Import the HashiCorp Security key and check that the fingerprint is
+2. Import the HashiCorp Security key by its full fingerprint (gpg rejects any other
+   key), and check that it shows the same fingerprint,
    `C874 011F 0AB4 0511 0D02 1055 3436 5D94 72D7 468F`:
 
    ```bash
-   gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 34365D9472D7468F
-   gpg --fingerprint 34365D9472D7468F
+   gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys C874011F0AB405110D02105534365D9472D7468F
+   gpg --fingerprint C874011F0AB405110D02105534365D9472D7468F
    ```
 
 3. Verify the signature, and stop if it isn't a good one:
